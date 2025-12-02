@@ -1,0 +1,80 @@
+<div class="container">
+  <h1>ComplyCube Angular Demo</h1>
+  <p class="subtitle">Angular 18 • api-dev.ccverify.xyz • Full Features</p>
+
+  <div class="card">
+    <div class="form-grid">
+      <div class="form-group">
+        <label>API Key (Dev)</label>
+        <input [(ngModel)]="apiKey" (ngModelChange)="fetchClients()" placeholder="sk_test_..." type="password" />
+        <small *ngIf="isLoadingClients" style="color:#646cff">Loading clients...</small>
+      </div>
+      <div class="form-group">
+        <label>SDK Version</label>
+        <select [(ngModel)]="version">
+          <option value="1.5.1">v1.5.1</option>
+          <option value="1.5.0">v1.5.0</option>
+          <option value="v1">v1 (Latest)</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="form-grid">
+      <div class="form-group">
+        <label>Client ({{ clients.length }})</label>
+        <select [(ngModel)]="clientId" [disabled]="isLoadingClients || clients.length === 0">
+          <option value="">Select client...</option>
+          <option *ngFor="let c of clients" [value]="c.id">
+            {{ (c.personDetails?.firstName || c.entityName || 'Guest') | titlecase }}
+            {{ c.personDetails?.lastName || '' }} ({{ c.id.slice(0,8) }}...)
+          </option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Mode</label>
+        <div class="toggle-container">
+          <span>Stages</span>
+          <label class="toggle-switch">
+            <input type="checkbox" [(ngModel)]="isWorkflowMode" (ngModelChange)="onModeChange()" />
+            <span class="toggle-slider"></span>
+          </label>
+          <span>Workflow</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="form-grid">
+      <div class="form-group" *ngIf="!isWorkflowMode">
+        <label>Flow</label>
+        <select [(ngModel)]="stagePreset">
+          <option value="standard">Standard (Doc + Video)</option>
+          <option value="docOnly">Document Only</option>
+          <option value="faceOnly">Face Only</option>
+          <option value="full">Full Flow + PoA</option>
+        </select>
+      </div>
+      <div class="form-group" *ngIf="isWorkflowMode">
+        <label>Workflow ({{ workflows.length }})</label>
+        <select [(ngModel)]="workflowId" [disabled]="workflows.length === 0">
+          <option value="">Select workflow...</option>
+          <option *ngFor="let w of workflows" [value]="w.id">
+            {{ w.name }} ({{ w.id.slice(0,8) }}...)
+          </option>
+        </select>
+      </div>
+    </div>
+
+    <div class="error-banner" *ngIf="error">{{ error }}</div>
+
+    <button (click)="startVerification()" [disabled]="isLoading || !clientId" class="start-btn">
+      <span *ngIf="isLoading" class="spinner-btn"></span>
+      {{ isLoading ? 'Initializing SDK...' : 'Start Verification' }}
+    </button>
+  </div>
+
+  <div #mountContainer id="complycube-mount" class="mount">
+    <div class="placeholder">
+      <p>ComplyCube verification flow will appear here</p>
+    </div>
+  </div>
+</div>
